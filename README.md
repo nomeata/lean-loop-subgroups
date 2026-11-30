@@ -126,6 +126,15 @@ generating set of the principal congruence subgroup `Γ_2` (Remark 6) and of the
 
 ## Possible future work via Tau Ceti
 
+The general theory of `Aut(F_r)` that this project needs is planned for Tau Ceti in the roadmap
+[AutomorphismsOfFreeGroups](https://github.com/TauCetiProject/TauCetiRoadmap/tree/main/TauCetiRoadmap/AutomorphismsOfFreeGroups):
+Nielsen's generation theorem and the abelianization representation `B : Aut(F_r) → GL_r(ℤ)`, with
+its surjectivity, its kernel `IA_r` and the induced map `Out(F_r) → GL_r(ℤ)`. This project proves
+what it needs of that itself: `B`, `B_apply` and the elementary automorphisms in
+`LoopSubgroups/FreeGroup.lean`, `Bb` for an arbitrary basis in `General.lean`, and `B_surjective`
+in `Excluded.lean`. Once Tau Ceti provides these, they can be replaced by its declarations. The
+results about loop subgroups stay here.
+
 The thesis's congruence-level detection needs `Γ_l = ⟪X₁₂^l⟫` in `SL_r(ℤ)`, `r ≥ 3` (Mennicke,
 Bass–Milnor–Serre). That would follow from the target `sinteger_relative_elementary_generation`
 of the unclaimed Tau Ceti roadmap
