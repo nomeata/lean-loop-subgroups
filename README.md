@@ -69,11 +69,11 @@ generating set of the principal congruence subgroup `Γ_2` (Remark 6) and of the
   * Lemma 5, in a coordinate-free generalisation and in the paper's form.
   * Remark 6 and Corollary 7: generators of `Γ₂`.
   * Lemma 8: generators of `S(v)`.
-  * Definition 9: the map `B` is a group homomorphism.
+  * Definition 9: the map `B`, a group homomorphism (Tau Ceti's `autToGL`).
   * Remarks 3 and 4, Lemmas 10, 12, 13, 14, and Propositions 15 and 16. Proposition 16 is proved
     for arbitrary finite-index subgroups.
-* **The excluded case** (`r − 1` looplets): Remark 17, surjectivity of `B`, and Proposition 18,
-  that is, `B(Stab U) = Stab_{GL_r(ℤ)}(U')` and `Γ_{s_1} ≤ B(Stab U)`.
+* **The excluded case** (`r − 1` looplets): Remark 17, surjectivity of `B` (from Tau Ceti), and
+  Proposition 18, that is, `B(Stab U) = Stab_{GL_r(ℤ)}(U')` and `Γ_{s_1} ≤ B(Stab U)`.
 * **Existence.** For every `s` with all `s_i ≥ 1` there is an `s_1/…/s_r` loop subgroup, built
   explicitly from its coset graph. Its index is `1 + Σ(s_i − 1)`.
 * **Example 2.** The 3/3/1 loop subgroup has index 5, and `B(Stab U) = GL_3(ℤ)`. This is an
@@ -126,14 +126,14 @@ generating set of the principal congruence subgroup `Γ_2` (Remark 6) and of the
 
 ## Possible future work via Tau Ceti
 
-The general theory of `Aut(F_r)` that this project needs is planned for Tau Ceti in the roadmap
-[AutomorphismsOfFreeGroups](https://github.com/TauCetiProject/TauCetiRoadmap/tree/main/TauCetiRoadmap/AutomorphismsOfFreeGroups):
-Nielsen's generation theorem and the abelianization representation `B : Aut(F_r) → GL_r(ℤ)`, with
-its surjectivity, its kernel `IA_r` and the induced map `Out(F_r) → GL_r(ℤ)`. This project proves
-what it needs of that itself: `B`, `B_apply` and the elementary automorphisms in
-`LoopSubgroups/FreeGroup.lean`, `Bb` for an arbitrary basis in `General.lean`, and `B_surjective`
-in `Excluded.lean`. Once Tau Ceti provides these, they can be replaced by its declarations. The
-results about loop subgroups stay here.
+The general theory of `Aut(F_r)` that this project needs belongs to the Tau Ceti roadmap
+[AutomorphismsOfFreeGroups](https://github.com/TauCetiProject/TauCetiRoadmap/tree/main/TauCetiRoadmap/AutomorphismsOfFreeGroups).
+Since Tau Ceti `v4.37.0` this project uses it from there: the abelianization representation
+`B = TauCeti.FreeGroup.autToGL` (and `FreeGroupBasis.autToGL` for an arbitrary basis), its
+surjectivity `autToGL_surjective`, the exponent-sum map `FreeGroup.expSum`, and the inverting
+automorphisms `invertAut`. What remains here is the paper-specific material: the exponent sum
+`count` as notation for `#_{g_i}`, the automorphisms `g_j ↦ u g_j` for words `u` avoiding `g_j`
+(`elemAut`, more general than Tau Ceti's Nielsen moves), and the results about loop subgroups.
 
 The thesis's congruence-level detection needs `Γ_l = ⟪X₁₂^l⟫` in `SL_r(ℤ)`, `r ≥ 3` (Mennicke,
 Bass–Milnor–Serre). That would follow from the target `sinteger_relative_elementary_generation`
@@ -149,14 +149,19 @@ of the unclaimed Tau Ceti roadmap
   found no work citing, duplicating or generalizing the paper's main results; novelty of the
   mathematics is therefore as in the 2011 paper, and no claim beyond that is made.
 * **Previous formalizations.** None known of these results. The development uses Mathlib and
-  Tau Ceti (elementary matrices, generation of `SL_n(ℤ)`, Hopfian property and Schreier index
-  formula for free groups).
+  Tau Ceti (elementary matrices, generation of `SL_n(ℤ)`, the abelianization representation
+  `Aut(F_r) → GL_r(ℤ)` and its surjectivity, Nielsen automorphisms, Hopfian property and Schreier
+  index formula for free groups).
 * **Licence.** Apache-2.0 (`LICENSE`).
 
 ## Building
+
+The project pins Tau Ceti `v4.37.0` (`lakefile.toml`) and its toolchain `leanprover/lean4:v4.37.0`;
+Mathlib comes through Tau Ceti.
 
 ```
 lake exe cache get                                                              # Mathlib oleans
 bash .lake/packages/TauCeti/scripts/lake-cache-get.sh .lake/packages/TauCeti   # Tau Ceti oleans
 lake build
+bash scripts/verify-comparator.sh                                               # Challenge vs. Solution
 ```
