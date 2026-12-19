@@ -130,7 +130,7 @@ theorem IsLoopSubgroup.eq_of_looplets {U : Subgroup (FreeGroup ι)} [U.FiniteInd
   · have : s i₀ = 1 := hU.eq_one_iff.mp hσ
     simp [hσ, this]
   · have hc : σ.IsCycle := hU.isCycle hσ
-    have hx : σ x₀ ≠ x₀ := Equiv.Perm.mem_support.mp (hU.mem_support hσ)
+    have hx : σ x₀ ≠ x₀ := Equiv.Perm.mem_supportFinset_iff.mp (hU.mem_support hσ)
     have hn : ∀ m : ℕ, (σ ^ m) x₀ = x₀ ↔ (s i₀ : ℤ) ∣ m := by
       intro m
       rw [← hc.pow_eq_one_iff' hx, ← orderOf_dvd_iff_pow_eq_one, hc.orderOf,

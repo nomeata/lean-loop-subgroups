@@ -45,7 +45,7 @@ private theorem sign_eq_toSign (ρ : FreeGroup ι →* Perm Ω) (w : FreeGroup �
   | of i =>
     show sign (ρ (.of i)) = toSign (∑ j, (count j (.of i) : ZMod 2) * signVec ρ j)
     simp only [count_of, Int.cast_ite, Int.cast_one, Int.cast_zero,
-      ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true, signVec]
+      ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, signVec]
     rcases Int.units_eq_one_or (sign (ρ (.of i))) with h | h <;> simp [h, toSign]
   | inv_of i ih =>
     simp only [map_inv, count_inv, Int.cast_neg, neg_mul, Finset.sum_neg_distrib,
@@ -65,7 +65,7 @@ theorem reduce_B_mem_S {ρ : FreeGroup ι →* Perm Ω} {γ : MulAut (FreeGroup 
     sign_eq_toSign] at h1
   have h2 := toSign_injective h1
   simp only [count_of, Int.cast_ite, Int.cast_one, Int.cast_zero, ite_mul, one_mul, zero_mul,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true] at h2
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h2
   rw [h2]
   simp [vecMul, dotProduct, B_apply, mul_comm]
 

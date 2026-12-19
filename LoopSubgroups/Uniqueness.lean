@@ -78,7 +78,7 @@ theorem IsLoopSubgroup.eq_loopSubgroup {U : Subgroup (FreeGroup ι)} {s : ι →
   have hn : ∀ i, ρ (.of i) ≠ 1 → ∀ m : ℕ, (ρ (.of i) ^ m) x₀ = x₀ ↔ s i ∣ m := by
     intro i h1 m
     have hc := hU.isCycle h1
-    have hx : ρ (.of i) x₀ ≠ x₀ := Equiv.Perm.mem_support.mp (hU.mem_support h1)
+    have hx : ρ (.of i) x₀ ≠ x₀ := Equiv.Perm.mem_supportFinset_iff.mp (hU.mem_support h1)
     rw [← hc.pow_eq_one_iff' hx, ← orderOf_dvd_iff_pow_eq_one, hc.orderOf, hU.card_support h1]
   -- the points of the `j`-th loop
   have hloop : ∀ j (k : Fin (s j - 1)), ρ (.of j) ≠ 1 ∧ (ρ (.of j) ^ (k.val + 1)) x₀ ≠ x₀ ∧
@@ -88,8 +88,8 @@ theorem IsLoopSubgroup.eq_loopSubgroup {U : Subgroup (FreeGroup ι)} {s : ι →
     have h1 : ρ (.of j) ≠ 1 := fun h => by have := hU.eq_one_iff.mp h; omega
     refine ⟨h1, fun h => ?_, ?_⟩
     · have := Nat.le_of_dvd (by omega) ((hn j h1 _).mp h); omega
-    · rw [← Perm.mem_support]
-      exact Perm.pow_apply_mem_support.mpr (hU.mem_support h1)
+    · rw [← Perm.mem_supportFinset_iff]
+      exact Perm.pow_apply_mem_supportFinset.mpr (hU.mem_support h1)
   -- injectivity within a loop
   have hinj : ∀ i, ∀ a b, a < s i → b < s i →
       (ρ (.of i) ^ a) x₀ = (ρ (.of i) ^ b) x₀ → a = b := by

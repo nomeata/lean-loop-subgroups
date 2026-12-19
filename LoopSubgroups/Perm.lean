@@ -43,51 +43,55 @@ subgroup of `⟨σ, ω⟩`.
 
 The paper states this for `σ = (1, 2, …, m)` and `ω = (1, m+1, …, n)` in `S_n`, `1 < m < n`. -/
 theorem mem_commutator_closure_of_sign_eq_one {σ ω : Perm X} (hσ : σ.IsCycle) (hω : ω.IsCycle)
-    {a : X} (hσω : σ.support ∩ ω.support = {a}) {τ : Perm X} (hτ : sign τ = 1)
-    (hτs : τ.support ⊆ σ.support ∪ ω.support) :
+    {a : X} (hσω : σ.supportFinset ∩ ω.supportFinset = {a}) {τ : Perm X} (hτ : sign τ = 1)
+    (hτs : τ.supportFinset ⊆ σ.supportFinset ∪ ω.supportFinset) :
     τ ∈ ⁅Subgroup.closure {σ, ω}, Subgroup.closure {σ, ω}⁆ := by
   set G := Subgroup.closure ({σ, ω} : Set (Perm X))
   set K := ⁅G, G⁆
-  have hint : ∀ x, x ∈ σ.support → x ∈ ω.support → x = a := fun x h1 h2 => by
-    have : x ∈ σ.support ∩ ω.support := Finset.mem_inter.2 ⟨h1, h2⟩
+  have hint : ∀ x, x ∈ σ.supportFinset → x ∈ ω.supportFinset → x = a := fun x h1 h2 => by
+    have : x ∈ σ.supportFinset ∩ ω.supportFinset := Finset.mem_inter.2 ⟨h1, h2⟩
     rwa [hσω, Finset.mem_singleton] at this
-  have haS : a ∈ σ.support := (Finset.mem_inter.1 (hσω ▸ Finset.mem_singleton_self a)).1
-  have haW : a ∈ ω.support := (Finset.mem_inter.1 (hσω ▸ Finset.mem_singleton_self a)).2
+  have haS : a ∈ σ.supportFinset := (Finset.mem_inter.1 (hσω ▸ Finset.mem_singleton_self a)).1
+  have haW : a ∈ ω.supportFinset := (Finset.mem_inter.1 (hσω ▸ Finset.mem_singleton_self a)).2
   have hσG : σ ∈ G := Subgroup.subset_closure (by simp)
   have hωG : ω ∈ G := Subgroup.subset_closure (by simp)
   have mixed : ∀ {π ρ : Perm X}, π.IsCycle → ρ.IsCycle → π ∈ G → ρ ∈ G →
-      (∀ x, x ∈ π.support → x ∈ ρ.support → x = a) → a ∈ π.support → a ∈ ρ.support →
-      ∀ x y, x ∈ π.support → y ∈ ρ.support → x ≠ a → y ≠ a → swap a y * swap a x ∈ K := by
+      (∀ x, x ∈ π.supportFinset → x ∈ ρ.supportFinset → x = a) → a ∈ π.supportFinset →
+      a ∈ ρ.supportFinset → ∀ x y, x ∈ π.supportFinset → y ∈ ρ.supportFinset → x ≠ a → y ≠ a →
+      swap a y * swap a x ∈ K := by
     intro π ρ hπ hρ hπG hρG hπρ haπ haρ x y hx hy hxa hya
-    obtain ⟨i, hi⟩ := hπ.exists_pow_eq (mem_support.1 haπ) (mem_support.1 hx)
-    obtain ⟨j, hj⟩ := hρ.exists_pow_eq (mem_support.1 haρ) (mem_support.1 hy)
+    obtain ⟨i, hi⟩ := hπ.exists_pow_eq (mem_supportFinset_iff.1 haπ) (mem_supportFinset_iff.1 hx)
+    obtain ⟨j, hj⟩ := hρ.exists_pow_eq (mem_supportFinset_iff.1 haρ) (mem_supportFinset_iff.1 hy)
     have key := comm_eq_swap_mul_swap (π ^ i) (ρ ^ j) a (by rw [hi]; exact hxa)
       (by rw [hj]; exact hya) (fun z h1 h2 =>
-        hπρ z (support_pow_le π i (mem_support.2 h1)) (support_pow_le ρ j (mem_support.2 h2)))
+        hπρ z (supportFinset_pow_subset π i (mem_supportFinset_iff.2 h1))
+          (supportFinset_pow_subset ρ j (mem_supportFinset_iff.2 h2)))
     rw [hi, hj] at key
     rw [← key, ← commutatorElement_def]
     exact Subgroup.commutator_mem_commutator (pow_mem hπG i) (pow_mem hρG j)
-  have hint' : ∀ x, x ∈ ω.support → x ∈ σ.support → x = a := fun x h1 h2 => hint x h2 h1
-  have hgen : ∀ x y, (x ∈ σ.support ∨ x ∈ ω.support) → (y ∈ σ.support ∨ y ∈ ω.support) →
-      x ≠ a → y ≠ a → swap a y * swap a x ∈ K := by
+  have hint' : ∀ x, x ∈ ω.supportFinset → x ∈ σ.supportFinset → x = a := fun x h1 h2 => hint x h2 h1
+  have hgen : ∀ x y, (x ∈ σ.supportFinset ∨ x ∈ ω.supportFinset) →
+      (y ∈ σ.supportFinset ∨ y ∈ ω.supportFinset) → x ≠ a → y ≠ a → swap a y * swap a x ∈ K := by
     intro x y hx hy hxa hya
-    have hσa : σ a ≠ a := mem_support.1 haS
-    have hωa : ω a ≠ a := mem_support.1 haW
+    have hσa : σ a ≠ a := mem_supportFinset_iff.1 haS
+    have hωa : ω a ≠ a := mem_supportFinset_iff.1 haW
     rcases hx with hx | hx <;> rcases hy with hy | hy
     · rw [show swap a y * swap a x = (swap a y * swap a (ω a)) * (swap a (ω a) * swap a x) by
         simp [mul_assoc]]
-      exact mul_mem (mixed hω hσ hωG hσG hint' haW haS _ _ (apply_mem_support.2 haW) hy hωa hya)
-        (mixed hσ hω hσG hωG hint haS haW _ _ hx (apply_mem_support.2 haW) hxa hωa)
+      exact mul_mem
+        (mixed hω hσ hωG hσG hint' haW haS _ _ (apply_mem_supportFinset.2 haW) hy hωa hya)
+        (mixed hσ hω hσG hωG hint haS haW _ _ hx (apply_mem_supportFinset.2 haW) hxa hωa)
     · exact mixed hσ hω hσG hωG hint haS haW _ _ hx hy hxa hya
     · exact mixed hω hσ hωG hσG hint' haW haS _ _ hx hy hxa hya
     · rw [show swap a y * swap a x = (swap a y * swap a (σ a)) * (swap a (σ a) * swap a x) by
         simp [mul_assoc]]
-      exact mul_mem (mixed hσ hω hσG hωG hint haS haW _ _ (apply_mem_support.2 haS) hy hσa hya)
-        (mixed hω hσ hωG hσG hint' haW haS _ _ hx (apply_mem_support.2 haS) hxa hσa)
+      exact mul_mem
+        (mixed hσ hω hσG hωG hint haS haW _ _ (apply_mem_supportFinset.2 haS) hy hσa hya)
+        (mixed hω hσ hωG hσG hint' haW haS _ _ hx (apply_mem_supportFinset.2 haS) hxa hσa)
   set b := σ a
-  have hbS : b ∈ σ.support := apply_mem_support.2 haS
-  have hba : b ≠ a := mem_support.1 haS
-  set N := σ.support ∪ ω.support
+  have hbS : b ∈ σ.supportFinset := apply_mem_supportFinset.2 haS
+  have hba : b ≠ a := mem_supportFinset_iff.1 haS
+  set N := σ.supportFinset ∪ ω.supportFinset
   have hpair : ∀ p q, p ∈ N → q ∈ N → p ≠ q → swap a b * swap p q ∈ K := by
     intro p q hp hq hpq
     rw [Finset.mem_union] at hp hq
@@ -113,8 +117,9 @@ theorem mem_commutator_closure_of_sign_eq_one {σ ω : Perm X} (hσ : σ.IsCycle
     intro x
     by_cases hx : τ x = x
     · rw [hx]
-    · exact iff_of_true (hτs (apply_mem_support.2 (mem_support.2 hx))) (hτs (mem_support.2 hx))
-  have h₂ : ∀ x, τ x ≠ x → x ∈ N := fun x hx => hτs (mem_support.2 hx)
+    · exact iff_of_true (hτs (apply_mem_supportFinset.2 (mem_supportFinset_iff.2 hx)))
+        (hτs (mem_supportFinset_iff.2 hx))
+  have h₂ : ∀ x, τ x ≠ x → x ∈ N := fun x hx => hτs (mem_supportFinset_iff.2 hx)
   rw [← ofSubtype_subtypePerm h₁ h₂]
   have hs : sign (τ.subtypePerm h₁) = 1 := by convert (sign_subtypePerm _ h₁ h₂).trans hτ
   suffices H : ∀ f : Perm {x // x ∈ N},
@@ -166,10 +171,10 @@ theorem alternatingGroup_le_commutator {n m : ℕ} (hm : 1 < m) (hmn : m < n) :
     rw [mem_finRange_drop_iff]; simp; omega
   have hl₁ : 2 ≤ L₁.length := by simp [L₁]; omega
   have hl₂ : 2 ≤ L₂.length := by simp [L₂]; omega
-  have hs₁ : L₁.formPerm.support = L₁.toFinset :=
-    List.support_formPerm_of_nodup _ hn₁ (fun x h => by simp [h] at hl₁)
-  have hs₂ : L₂.formPerm.support = L₂.toFinset :=
-    List.support_formPerm_of_nodup _ hn₂ (fun x h => by simp [h] at hl₂)
+  have hs₁ : L₁.formPerm.supportFinset = L₁.toFinset :=
+    List.supportFinset_formPerm_of_nodup _ hn₁ (fun x h => by simp [h] at hl₁)
+  have hs₂ : L₂.formPerm.supportFinset = L₂.toFinset :=
+    List.supportFinset_formPerm_of_nodup _ hn₂ (fun x h => by simp [h] at hl₂)
   intro τ hτ
   apply mem_commutator_closure_of_sign_eq_one (List.isCycle_formPerm hn₁ hl₁)
     (List.isCycle_formPerm hn₂ hl₂) (a := ⟨0, by omega⟩) ?_ (mem_alternatingGroup.1 hτ) ?_
@@ -186,14 +191,15 @@ theorem alternatingGroup_le_commutator {n m : ℕ} (hm : 1 < m) (hmn : m < n) :
 
 /-- A cycle `σ` is conjugate to its inverse by a permutation that fixes a given point `a` of
 its support and is supported in the support of `σ`. -/
-theorem exists_conj_eq_inv {σ : Perm X} (hσ : σ.IsCycle) {a : X} (ha : a ∈ σ.support) :
-    ∃ c : Perm X, c * σ * c⁻¹ = σ⁻¹ ∧ c a = a ∧ c.support ⊆ σ.support := by
+theorem exists_conj_eq_inv {σ : Perm X} (hσ : σ.IsCycle) {a : X} (ha : a ∈ σ.supportFinset) :
+    ∃ c : Perm X, c * σ * c⁻¹ = σ⁻¹ ∧ c a = a ∧ c.supportFinset ⊆ σ.supportFinset := by
   obtain ⟨c₁, hc₁⟩ := isConj_iff.1 (isConj_iff_cycleType_eq.2 (cycleType_inv σ).symm)
   -- c₁ maps the support of σ to itself
-  have hsupp : ∀ {c : Perm X}, c * σ * c⁻¹ = σ⁻¹ → ∀ x, c x ∈ σ.support ↔ x ∈ σ.support := by
+  have hsupp : ∀ {c : Perm X}, c * σ * c⁻¹ = σ⁻¹ →
+      ∀ x, c x ∈ σ.supportFinset ↔ x ∈ σ.supportFinset := by
     intro c hc x
     have : σ⁻¹ (c x) = c (σ x) := by rw [← hc]; simp
-    simp only [mem_support]
+    simp only [mem_supportFinset_iff]
     constructor
     · intro h e; apply h
       have : σ⁻¹ (c x) = c x := by rw [this, e]
@@ -201,8 +207,8 @@ theorem exists_conj_eq_inv {σ : Perm X} (hσ : σ.IsCycle) {a : X} (ha : a ∈ 
     · intro h e; apply h
       apply c.injective
       rw [← this]; exact inv_eq_iff_eq.2 e.symm
-  have hca : c₁ a ∈ σ.support := (hsupp hc₁ a).2 ha
-  obtain ⟨i, hi⟩ := hσ.exists_pow_eq (mem_support.1 hca) (mem_support.1 ha)
+  have hca : c₁ a ∈ σ.supportFinset := (hsupp hc₁ a).2 ha
+  obtain ⟨i, hi⟩ := hσ.exists_pow_eq (mem_supportFinset_iff.1 hca) (mem_supportFinset_iff.1 ha)
   set c₂ := σ ^ i * c₁
   have hc₂ : c₂ * σ * c₂⁻¹ = σ⁻¹ := by
     simp only [c₂, mul_inv_rev]
@@ -213,16 +219,16 @@ theorem exists_conj_eq_inv {σ : Perm X} (hσ : σ.IsCycle) {a : X} (ha : a ∈ 
   · rw [mul_inv_eq_iff_eq_mul]
     ext x
     simp only [Perm.mul_apply]
-    by_cases hx : x ∈ σ.support
-    · have hσx : σ x ∈ σ.support := apply_mem_support.2 hx
+    by_cases hx : x ∈ σ.supportFinset
+    · have hσx : σ x ∈ σ.supportFinset := apply_mem_supportFinset.2 hx
       rw [ofSubtype_apply_of_mem _ hσx, ofSubtype_apply_of_mem _ hx]
       simp only [subtypePerm_apply]
       rw [← hc₂]; simp
-    · have hσx : σ x = x := notMem_support.1 hx
+    · have hσx : σ x = x := notMem_supportFinset_iff.1 hx
       rw [hσx, ofSubtype_apply_of_not_mem _ hx, inv_eq_iff_eq.2 hσx.symm]
   · rw [ofSubtype_apply_of_mem _ ha]; simpa using hc₂a
   · intro x hx
     by_contra h
-    exact (mem_support.1 hx) (ofSubtype_apply_of_not_mem _ h)
+    exact (mem_supportFinset_iff.1 hx) (ofSubtype_apply_of_not_mem _ h)
 
 end LoopSubgroups

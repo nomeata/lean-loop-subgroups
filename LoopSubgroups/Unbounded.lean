@@ -54,7 +54,7 @@ theorem le_card_quotient_Stab {U : Subgroup (FreeGroup ι)} [U.FiniteIndex] {s :
     intro n hn hns heq
     have h1 : σ ≠ 1 := fun h => by rw [hU.eq_one_iff] at h; omega
     have hc := hU.isCycle h1
-    have hx : σ x₀ ≠ x₀ := Perm.mem_support.mp (hU.mem_support h1)
+    have hx : σ x₀ ≠ x₀ := Perm.mem_supportFinset_iff.mp (hU.mem_support h1)
     have := (hc.pow_eq_one_iff' hx).mpr heq
     rw [← orderOf_dvd_iff_pow_eq_one, hc.orderOf, hU.card_support h1] at this
     exact absurd (Nat.le_of_dvd hn this) (by omega)
@@ -99,20 +99,21 @@ theorem index_le_card_mul_card_quotient_Stab {U : Subgroup (FreeGroup ι)} [U.Fi
   set ρ := MulAction.toPermHom (FreeGroup ι) (FreeGroup ι ⧸ U)
   set x₀ : FreeGroup ι ⧸ U := QuotientGroup.mk 1
   obtain ⟨i₀⟩ : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
-  set A : Finset (FreeGroup ι ⧸ U) := Finset.univ.biUnion fun i => insert x₀ (ρ (.of i)).support
+  set A : Finset (FreeGroup ι ⧸ U) :=
+    Finset.univ.biUnion fun i => insert x₀ (ρ (.of i)).supportFinset
   have hx₀ : x₀ ∈ A := Finset.mem_biUnion.mpr ⟨i₀, Finset.mem_univ _, Finset.mem_insert_self _ _⟩
   have hgen : ∀ (k : ι) (x : FreeGroup ι ⧸ U), x ∈ A → ρ (.of k) x ∈ A ∧ (ρ (.of k))⁻¹ x ∈ A := by
     intro k x hx
-    have mk : ∀ y, y ∈ (ρ (.of k)).support → y ∈ A := fun y hy =>
+    have mk : ∀ y, y ∈ (ρ (.of k)).supportFinset → y ∈ A := fun y hy =>
       Finset.mem_biUnion.mpr ⟨k, Finset.mem_univ _, Finset.mem_insert_of_mem hy⟩
     constructor
     · by_cases h : ρ (.of k) x = x
       · rwa [h]
-      · exact mk _ (Perm.apply_mem_support.mpr (Perm.mem_support.mpr h))
+      · exact mk _ (Perm.apply_mem_supportFinset.mpr (Perm.mem_supportFinset_iff.mpr h))
     · by_cases h : (ρ (.of k))⁻¹ x = x
       · rwa [h]
       · refine mk _ ?_
-        rw [← Perm.support_inv, Perm.apply_mem_support, Perm.mem_support]
+        rw [← Perm.supportFinset_inv, Perm.apply_mem_supportFinset, Perm.mem_supportFinset_iff]
         exact h
   have hall : ∀ w : FreeGroup ι, ∀ x ∈ A, ρ w x ∈ A := by
     intro w
@@ -127,10 +128,10 @@ theorem index_le_card_mul_card_quotient_Stab {U : Subgroup (FreeGroup ι)} [U.Fi
     | H w =>
       have := hall w x₀ hx₀
       simpa [ρ, x₀] using this
-  have hcard : ∀ i, (insert x₀ (ρ (.of i)).support).card = s i := by
+  have hcard : ∀ i, (insert x₀ (ρ (.of i)).supportFinset).card = s i := by
     intro i
     by_cases h : ρ (.of i) = 1
-    · rw [h, Perm.support_one, hU.eq_one_iff.mp h]; rfl
+    · rw [h, Perm.supportFinset_one, hU.eq_one_iff.mp h]; rfl
     · rw [Finset.insert_eq_of_mem (hU.mem_support h), hU.card_support h]
   have h1 : U.index ≤ ∑ i, s i := by
     rw [Subgroup.index, Nat.card_eq_fintype_card, ← Finset.card_univ]

@@ -83,20 +83,21 @@ section IsLoopRep
 variable {ρ : FreeGroup ι →* Perm Ω} {x₀ : Ω} {s : ι → ℕ} (h : IsLoopRep ρ x₀ s)
 include h
 
-theorem IsLoopRep.card_support {i : ι} (hi : ρ (.of i) ≠ 1) : (ρ (.of i)).support.card = s i := by
+theorem IsLoopRep.card_support {i : ι} (hi : ρ (.of i) ≠ 1) :
+    (ρ (.of i)).supportFinset.card = s i := by
   rcases h.loop i with ⟨-, h1⟩ | ⟨-, hcard, -⟩
   · exact absurd h1 hi
-  · rw [← hcard, ← Set.ncard_coe_finset, Perm.coe_support_eq_set_support]
+  · rw [← hcard, ← Set.ncard_coe_finset, Perm.coe_supportFinset_eq_support]
 
 theorem IsLoopRep.isCycle {i : ι} (hi : ρ (.of i) ≠ 1) : (ρ (.of i)).IsCycle := by
   rcases h.loop i with ⟨-, h1⟩ | ⟨hc, -⟩
   · exact absurd h1 hi
   · exact hc
 
-theorem IsLoopRep.mem_support {i : ι} (hi : ρ (.of i) ≠ 1) : x₀ ∈ (ρ (.of i)).support := by
+theorem IsLoopRep.mem_support {i : ι} (hi : ρ (.of i) ≠ 1) : x₀ ∈ (ρ (.of i)).supportFinset := by
   rcases h.loop i with ⟨-, h1⟩ | ⟨-, -, hx⟩
   · exact absurd h1 hi
-  · exact Perm.mem_support.mpr hx
+  · exact Perm.mem_supportFinset_iff.mpr hx
 
 /-- A generator acts trivially iff its loop is a looplet. -/
 theorem IsLoopRep.eq_one_iff {i : ι} : ρ (.of i) = 1 ↔ s i = 1 := by
@@ -107,14 +108,14 @@ theorem IsLoopRep.eq_one_iff {i : ι} : ρ (.of i) = 1 ↔ s i = 1 := by
     · exact absurd hi hc.ne_one
   · intro hs
     by_contra hi
-    have := (h.isCycle hi).two_le_card_support
+    have := (h.isCycle hi).two_le_card_supportFinset
     rw [h.card_support hi] at this
     omega
 
 theorem IsLoopRep.one_le (i : ι) : 1 ≤ s i := by
   by_cases hi : ρ (.of i) = 1
   · exact (h.eq_one_iff.mp hi).ge
-  · have := (h.isCycle hi).two_le_card_support
+  · have := (h.isCycle hi).two_le_card_supportFinset
     rw [h.card_support hi] at this
     omega
 
@@ -128,13 +129,14 @@ theorem IsLoopRep.sign_eq {i : ι} : sign (ρ (.of i)) = if Even (s i) then -1 e
     · simp [(Nat.not_even_iff_odd.mp he).neg_one_pow]
 
 theorem IsLoopRep.support_inter {i k : ι} (hik : i ≠ k) (hi : ρ (.of i) ≠ 1) (hk : ρ (.of k) ≠ 1) :
-    (ρ (.of i)).support ∩ (ρ (.of k)).support = {x₀} := by
+    (ρ (.of i)).supportFinset ∩ (ρ (.of k)).supportFinset = {x₀} := by
   ext x
-  simp only [Finset.mem_inter, Finset.mem_singleton, Perm.mem_support]
+  simp only [Finset.mem_inter, Finset.mem_singleton, Perm.mem_supportFinset_iff]
   constructor
   · rintro ⟨h1, h2⟩; exact h.inter i k hik x h1 h2
   · rintro rfl
-    exact ⟨Perm.mem_support.mp (h.mem_support hi), Perm.mem_support.mp (h.mem_support hk)⟩
+    exact ⟨Perm.mem_supportFinset_iff.mp (h.mem_support hi),
+      Perm.mem_supportFinset_iff.mp (h.mem_support hk)⟩
 
 /-- The key step in the proofs of Lemmas 10, 12 and 13: using Lemma 5, every even permutation
 supported on two non-trivial loops `i ≠ k` is the image of a word `w` in the commutator subgroup
@@ -142,7 +144,7 @@ of `⟨g_i, g_k⟩`; in particular `w` does not involve any third generator `g_j
 sum zero in every generator. -/
 theorem IsLoopRep.exists_word {i k j : ι} (hik : i ≠ k) (hji : j ≠ i) (hjk : j ≠ k)
     (hi : ρ (.of i) ≠ 1) (hk : ρ (.of k) ≠ 1) {τ : Perm Ω} (hτ : sign τ = 1)
-    (hτs : τ.support ⊆ (ρ (.of i)).support ∪ (ρ (.of k)).support) :
+    (hτs : τ.supportFinset ⊆ (ρ (.of i)).supportFinset ∪ (ρ (.of k)).supportFinset) :
     ∃ w ∈ avoiding j, (∀ a, count a w = 0) ∧ ρ w = τ := by
   have h5 := mem_commutator_closure_of_sign_eq_one (h.isCycle hi) (h.isCycle hk)
     (h.support_inter hik hi hk) hτ hτs
@@ -207,9 +209,9 @@ theorem X_mem_image (h : IsLoopRep ρ x₀ s) {i j : ι} (hij : i ≠ j) (hodd :
       · exact hk
     have hk1 : ρ (.of k) ≠ 1 := fun h1 => by rw [h.eq_one_iff] at h1; omega
     have hsign : sign (ρ (.of i))⁻¹ = 1 := by
-      rw [sign_inv, h.sign_eq, if_neg (Nat.not_even_iff_odd.mpr hodd)]
+      rw [sign_inv, h.sign_eq, ite_eq_right (Nat.not_even_iff_odd.mpr hodd)]
     obtain ⟨w, hw, hcount, hρw⟩ := h.exists_word hki.symm hij.symm hkj.symm hi hk1 hsign
-      (by rw [support_inv]; exact Finset.subset_union_left)
+      (by rw [supportFinset_inv]; exact Finset.subset_union_left)
     have hu : w * FreeGroup.of i ∈ avoiding j :=
       mul_mem hw (Subgroup.subset_closure ⟨i, hij, rfl⟩)
     refine ⟨_, elemAut_mem_Stab hu (by simp [hρw]), B_elemAut_eq_X hij hu 1 fun a => ?_⟩
@@ -232,8 +234,8 @@ theorem X_two_mem_image (h : IsLoopRep ρ x₀ s) {i j : ι} (hij : i ≠ j)
       rw [sign_inv, map_pow, Int.units_sq]
     obtain ⟨w, hw, hcount, hρw⟩ := h.exists_word hki.symm hij.symm hkj.symm hi hk1 hsign
       (by
-        rw [support_inv]
-        exact (support_pow_le _ 2).trans Finset.subset_union_left)
+        rw [supportFinset_inv]
+        exact (supportFinset_pow_subset _ 2).trans Finset.subset_union_left)
     have hu : w * FreeGroup.of i ^ 2 ∈ avoiding j := mul_mem hw (pow_mem hgi 2)
     refine ⟨_, elemAut_mem_Stab hu (by simp [hρw]), B_elemAut_eq_X hij hu 2 fun a => ?_⟩
     simp only [count_mul, hcount, count_pow, count_of, zero_add]; split_ifs <;> simp
@@ -246,9 +248,9 @@ theorem XX_mem_image (h : IsLoopRep ρ x₀ s) {i j k : ι} (hij : i ≠ j) (hik
   have hj1 : ρ (.of j) ≠ 1 := fun h1 => by
     rw [h.eq_one_iff] at h1; rw [h1] at hj; exact Nat.not_even_one hj
   have hsign : sign (ρ (.of i) * ρ (.of j))⁻¹ = 1 := by
-    rw [sign_inv, map_mul, h.sign_eq, h.sign_eq, if_pos hi, if_pos hj]; rfl
+    rw [sign_inv, map_mul, h.sign_eq, h.sign_eq, ite_eq_left hi, ite_eq_left hj]; rfl
   obtain ⟨w, hw, hcount, hρw⟩ := h.exists_word hij hik.symm hjk.symm hi1 hj1 hsign
-    (by rw [support_inv]; exact support_mul_le _ _)
+    (by rw [supportFinset_inv]; exact supportFinset_mul_subset _ _)
   have hu : w * (FreeGroup.of i * FreeGroup.of j) ∈ avoiding k :=
     mul_mem hw (mul_mem (Subgroup.subset_closure ⟨i, hik, rfl⟩)
       (Subgroup.subset_closure ⟨j, hjk, rfl⟩))
@@ -274,8 +276,8 @@ theorem invAut_mem_Stab (h : IsLoopRep ρ x₀ s) (i : ι) : invAut i ∈ Stab (
         · exact Or.inl hcx
         · right
           by_contra hkx
-          have hx : x ∈ (ρ (.of i)).support := hcs (Perm.mem_support.mpr hcx)
-          have := h.inter i k (Ne.symm hk) x (Perm.mem_support.mp hx) hkx
+          have hx : x ∈ (ρ (.of i)).supportFinset := hcs (Perm.mem_supportFinset_iff.mpr hcx)
+          have := h.inter i k (Ne.symm hk) x (Perm.mem_supportFinset_iff.mp hx) hkx
           subst this
           exact hcx hca
       rw [hdisj.commute.eq, mul_inv_cancel_right]

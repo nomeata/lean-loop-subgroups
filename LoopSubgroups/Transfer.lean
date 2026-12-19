@@ -45,7 +45,7 @@ theorem IsLoopRep.of_equiv {ρ : FreeGroup ι →* Perm Ω} {ρ' : FreeGroup ι 
       · rw [← hcard, ← Set.ncard_image_of_injective _ e.injective]
         congr 1
         ext y
-        simp only [Set.mem_image, Set.mem_setOf_eq]
+        simp only [Set.mem_image, Set.mem_ofPred_eq]
         constructor
         · rintro ⟨q, hq, rfl⟩; exact (hne _ _).mp hq
         · intro hy; exact ⟨e.symm y, by rw [hne, e.apply_symm_apply]; exact hy, e.apply_symm_apply y⟩
