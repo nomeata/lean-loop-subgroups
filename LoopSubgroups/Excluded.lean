@@ -1,8 +1,6 @@
 module
 
-public import LoopSubgroups.Compat
 public import LoopSubgroups.Main
-public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Elementary
 
 @[expose] public section
 
@@ -13,7 +11,7 @@ Loop subgroups with exactly `r - 1` looplets: Remark 17 and Proposition 18.
 -/
 
 open scoped Pointwise
-open Matrix
+open Matrix TauCeti.FreeGroup
 
 namespace LoopSubgroups
 
@@ -52,39 +50,6 @@ theorem map_stabilizer_eq {G G' : Type*} [Group G] [Group G'] (φ : G →* G')
     exact mem_stabilizer_subgroup_iff.mp hδ (φ x)
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- `B` is surjective. (Used in the proof of Proposition 18.) -/
-theorem B_surjective : Function.Surjective (B (ι := ι)) := by
-  have hE : TauCeti.elementarySubgroup ι ℤ ≤ (B (ι := ι)).range := by
-    rw [TauCeti.elementarySubgroup_le_iff]
-    intro i j hij c
-    have hgi : FreeGroup.of i ∈ avoiding j := Subgroup.subset_closure ⟨i, hij, rfl⟩
-    have hu : FreeGroup.of i ^ c ∈ avoiding j := zpow_mem hgi c
-    refine ⟨elemAut j _ hu, B_elemAut_eq_X hij hu c fun a => ?_⟩
-    simp [count, Pi.single_apply]
-  rw [elementarySubgroup_eq_ker_det_int] at hE
-  intro M
-  rcases Int.units_eq_one_or (Matrix.GeneralLinearGroup.det M) with h | h
-  · exact hE h
-  · have : Nonempty ι := by
-      by_contra hne
-      rw [not_nonempty_iff] at hne
-      have h1 : (Matrix.GeneralLinearGroup.det M : ℤ) = 1 := by
-        simp [Matrix.GeneralLinearGroup.val_det_apply, Matrix.det_isEmpty]
-      rw [h] at h1
-      norm_num at h1
-    obtain ⟨i⟩ := this
-    have hT : Matrix.GeneralLinearGroup.det (T (R := ℤ) i) = -1 := by
-      ext
-      simp [Matrix.GeneralLinearGroup.val_det_apply, T, Finset.prod_update_of_mem]
-    have hTT : T (R := ℤ) i * T i = 1 := by
-      ext a b
-      simp only [T, Units.val_mul, diagonal_mul_diagonal, Units.val_one]
-      rw [← diagonal_one, diagonal_apply, diagonal_apply]
-      by_cases ha : a = i <;> simp [ha]
-    obtain ⟨γ, hγ⟩ := hE (x := T i * M) (by simp [MonoidHom.mem_ker, map_mul, hT, h])
-    refine ⟨invAut i * γ, ?_⟩
-    rw [map_mul, hγ, B_invAut, ← mul_assoc, hTT, one_mul]
 
 /-- The stabilizer `Stab_{GL_r(ℤ)}(U')` of the lattice `U' = {x ∈ ℤ^r | n ∣ x_{i₀}}`, acting on
 column vectors. -/
@@ -141,16 +106,7 @@ theorem IsLoopSubgroup.eq_of_looplets {U : Subgroup (FreeGroup ι)} [U.FiniteInd
 
 /-- Every vector of exponent sums is realised by a word. -/
 theorem exists_count_eq (x : ι → ℤ) : ∃ w : FreeGroup ι, ∀ i, count i w = x i := by
-  have hx : Multiplicative.ofAdd x = ∏ j, Multiplicative.ofAdd (x j • Pi.single j (1 : ℤ)) := by
-    rw [← ofAdd_sum]
-    congr 1
-    ext i
-    simp [Finset.sum_apply, Pi.single_apply]
-  have : Multiplicative.ofAdd x ∈ (ab (ι := ι)).range := by
-    rw [hx]
-    refine Subgroup.prod_mem _ fun j _ => ⟨FreeGroup.of j ^ x j, ?_⟩
-    rw [map_zpow, ab_of, ← ofAdd_zsmul]
-  obtain ⟨w, hw⟩ := this
+  obtain ⟨w, hw⟩ := FreeGroup.expSum_surjective (Multiplicative.ofAdd x)
   exact ⟨w, fun i => by simp [count, hw]⟩
 
 /-- **Proposition 18.** For the `s_1/1/…/1` loop subgroup (here with the non-looplet at an
@@ -158,10 +114,11 @@ arbitrary index `i₀`), `Γ_{s_1} ≤ B(Stab(U)) = Stab_{GL_r(ℤ)}(U')` where
 `U' = {x ∈ ℤ^r | x_{i₀} ≡ 0 mod s_{i₀}}`. -/
 theorem image_Stab_eq_latticeStab {U : Subgroup (FreeGroup ι)} [U.FiniteIndex] {s : ι → ℕ}
     (hU : IsLoopSubgroup U s) {i₀ : ι} (hs : ∀ i, i ≠ i₀ → s i = 1) :
-    (Stab U).map B = latticeStab (s i₀) i₀ := by
+    (Stab U).map autToGL = latticeStab (s i₀) i₀ := by
   have key : ∀ γ : MulAut (FreeGroup ι), ∀ w,
       (γ w ∈ U ↔ w ∈ U) ↔
-        ((s i₀ : ℤ) ∣ (Bmat γ *ᵥ fun i => count i w) i₀ ↔ (s i₀ : ℤ) ∣ count i₀ w) := by
+        ((s i₀ : ℤ) ∣ ((autToGL γ : Matrix ι ι ℤ) *ᵥ fun i => count i w) i₀ ↔
+          (s i₀ : ℤ) ∣ count i₀ w) := by
     intro γ w
     rw [← count_apply_aut, hU.eq_of_looplets hs, hU.eq_of_looplets hs]
   ext M
@@ -172,12 +129,12 @@ theorem image_Stab_eq_latticeStab {U : Subgroup (FreeGroup ι)} [U.FiniteIndex] 
     have hw' : (fun i => count i w) = x := funext hw
     rwa [hw', hw] at this
   · intro hM
-    obtain ⟨γ, rfl⟩ := B_surjective M
+    obtain ⟨γ, rfl⟩ := autToGL_surjective M
     refine ⟨γ, mem_Stab_iff.mpr fun w => (key γ w).mpr (hM _), rfl⟩
 
 theorem Γ_le_image_Stab {U : Subgroup (FreeGroup ι)} [U.FiniteIndex] {s : ι → ℕ}
     (hU : IsLoopSubgroup U s) {i₀ : ι} (hs : ∀ i, i ≠ i₀ → s i = 1) :
-    Γ (s i₀) ≤ (Stab U).map B := by
+    Γ (s i₀) ≤ (Stab U).map autToGL := by
   rw [image_Stab_eq_latticeStab hU hs]
   intro M hM x
   have hM' : ∀ a b, ((M : Matrix ι ι ℤ) a b : ZMod (s i₀)) = (1 : Matrix ι ι ℤ) a b := by

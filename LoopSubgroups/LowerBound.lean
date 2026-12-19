@@ -20,6 +20,8 @@ open Equiv Equiv.Perm Matrix
 
 set_option linter.unusedSectionVars false
 
+open TauCeti.FreeGroup
+
 namespace LoopSubgroups
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -168,21 +170,21 @@ end IsLoopRep
 
 /-! ### Lemmas 10, 12, 13 -/
 
-theorem B_elemAut_eq_X {i j : ι} (hij : i ≠ j) {u : FreeGroup ι} (hu : u ∈ avoiding j) (c : ℤ)
-    (hc : ∀ a, count a u = if a = i then c else 0) : B (elemAut j u hu) = X hij c := by
+theorem autToGL_elemAut_eq_X {i j : ι} (hij : i ≠ j) {u : FreeGroup ι} (hu : u ∈ avoiding j) (c : ℤ)
+    (hc : ∀ a, count a u = if a = i then c else 0) : autToGL (elemAut j u hu) = X hij c := by
   ext a b
-  rw [B_elemAut]
+  rw [autToGL_elemAut]
   simp only [X, TauCeti.coe_transvectionUnit_eq_one_add_single, Matrix.add_apply, of_apply, hc,
     single_apply]
   by_cases hb : b = j <;> by_cases ha : a = i <;> simp [ha, hb] <;> intros <;> simp_all
 
-theorem B_elemAut_eq_XX {i i' k : ι} (hik : i ≠ k) (hi'k : i' ≠ k) (hii' : i ≠ i')
+theorem autToGL_elemAut_eq_XX {i i' k : ι} (hik : i ≠ k) (hi'k : i' ≠ k) (hii' : i ≠ i')
     {u : FreeGroup ι} (hu : u ∈ avoiding k)
     (hc : ∀ a, count a u = (if a = i then 1 else 0) + (if a = i' then 1 else 0)) :
-    B (elemAut k u hu) = X hik (1 : ℤ) * X hi'k 1 := by
+    autToGL (elemAut k u hu) = X hik (1 : ℤ) * X hi'k 1 := by
   have hz : single i k (1 : ℤ) * single i' k 1 = 0 := single_mul_single_of_ne (h := Ne.symm hi'k) ..
   ext a b
-  rw [B_elemAut]
+  rw [autToGL_elemAut]
   simp only [X, Units.val_mul, hz, TauCeti.coe_transvectionUnit_eq_one_add_single, add_mul, mul_add,
     one_mul, mul_one, add_zero, Matrix.add_apply, of_apply, hc,
     single_apply]
@@ -194,14 +196,14 @@ variable {ρ : FreeGroup ι →* Perm Ω} {x₀ : Ω} {s : ι → ℕ}
 
 /-- The image `B(Stab(U))` of the stabilizer. -/
 abbrev image (ρ : FreeGroup ι →* Perm Ω) (x₀ : Ω) : Subgroup (GL ι ℤ) :=
-  (Stab (stabPt ρ x₀)).map B
+  (Stab (stabPt ρ x₀)).map autToGL
 
 /-- **Lemma 10.** -/
 theorem X_mem_image (h : IsLoopRep ρ x₀ s) {i j : ι} (hij : i ≠ j) (hodd : Odd (s i))
     (hk : s i = 1 ∨ ∃ k, k ≠ i ∧ k ≠ j ∧ 1 < s k) : X hij (1 : ℤ) ∈ image ρ x₀ := by
   by_cases hi : ρ (.of i) = 1
   · have hu : FreeGroup.of i ∈ avoiding j := Subgroup.subset_closure ⟨i, hij, rfl⟩
-    refine ⟨_, elemAut_mem_Stab hu hi, B_elemAut_eq_X hij hu 1 fun a => ?_⟩
+    refine ⟨_, elemAut_mem_Stab hu hi, autToGL_elemAut_eq_X hij hu 1 fun a => ?_⟩
     simp
   · obtain ⟨k, hki, hkj, hsk⟩ : ∃ k, k ≠ i ∧ k ≠ j ∧ 1 < s k := by
       rcases hk with hk | hk
@@ -214,7 +216,7 @@ theorem X_mem_image (h : IsLoopRep ρ x₀ s) {i j : ι} (hij : i ≠ j) (hodd :
       (by rw [supportFinset_inv]; exact Finset.subset_union_left)
     have hu : w * FreeGroup.of i ∈ avoiding j :=
       mul_mem hw (Subgroup.subset_closure ⟨i, hij, rfl⟩)
-    refine ⟨_, elemAut_mem_Stab hu (by simp [hρw]), B_elemAut_eq_X hij hu 1 fun a => ?_⟩
+    refine ⟨_, elemAut_mem_Stab hu (by simp [hρw]), autToGL_elemAut_eq_X hij hu 1 fun a => ?_⟩
     simp [hcount]
 
 /-- **Lemma 12.** -/
@@ -223,7 +225,7 @@ theorem X_two_mem_image (h : IsLoopRep ρ x₀ s) {i j : ι} (hij : i ≠ j)
   have hgi : FreeGroup.of i ∈ avoiding j := Subgroup.subset_closure ⟨i, hij, rfl⟩
   by_cases hi : ρ (.of i) = 1
   · have hu : FreeGroup.of i ^ 2 ∈ avoiding j := pow_mem hgi 2
-    refine ⟨_, elemAut_mem_Stab hu (by simp [hi]), B_elemAut_eq_X hij hu 2 fun a => ?_⟩
+    refine ⟨_, elemAut_mem_Stab hu (by simp [hi]), autToGL_elemAut_eq_X hij hu 2 fun a => ?_⟩
     simp only [count_pow, count_of]; split_ifs <;> simp
   · obtain ⟨k, hki, hkj, hsk⟩ : ∃ k, k ≠ i ∧ k ≠ j ∧ 1 < s k := by
       rcases hk with hk | hk
@@ -237,7 +239,7 @@ theorem X_two_mem_image (h : IsLoopRep ρ x₀ s) {i j : ι} (hij : i ≠ j)
         rw [supportFinset_inv]
         exact (supportFinset_pow_subset _ 2).trans Finset.subset_union_left)
     have hu : w * FreeGroup.of i ^ 2 ∈ avoiding j := mul_mem hw (pow_mem hgi 2)
-    refine ⟨_, elemAut_mem_Stab hu (by simp [hρw]), B_elemAut_eq_X hij hu 2 fun a => ?_⟩
+    refine ⟨_, elemAut_mem_Stab hu (by simp [hρw]), autToGL_elemAut_eq_X hij hu 2 fun a => ?_⟩
     simp only [count_mul, hcount, count_pow, count_of, zero_add]; split_ifs <;> simp
 
 /-- **Lemma 13.** -/
@@ -254,22 +256,22 @@ theorem XX_mem_image (h : IsLoopRep ρ x₀ s) {i j k : ι} (hij : i ≠ j) (hik
   have hu : w * (FreeGroup.of i * FreeGroup.of j) ∈ avoiding k :=
     mul_mem hw (mul_mem (Subgroup.subset_closure ⟨i, hik, rfl⟩)
       (Subgroup.subset_closure ⟨j, hjk, rfl⟩))
-  refine ⟨_, elemAut_mem_Stab hu (by simp [hρw]), B_elemAut_eq_XX hik hjk hij hu fun a => ?_⟩
+  refine ⟨_, elemAut_mem_Stab hu (by simp [hρw]), autToGL_elemAut_eq_XX hik hjk hij hu fun a => ?_⟩
   simp [hcount]
 
 /-- The automorphisms `τ_i` stabilize every loop subgroup. (Implicit in the proof of Lemma 14 of
 the paper.) -/
-theorem invAut_mem_Stab (h : IsLoopRep ρ x₀ s) (i : ι) : invAut i ∈ Stab (stabPt ρ x₀) := by
+theorem invertAut_mem_Stab (h : IsLoopRep ρ x₀ s) (i : ι) : invertAut i ∈ Stab (stabPt ρ x₀) := by
   by_cases hi : ρ (.of i) = 1
   · refine mem_Stab_of_conj 1 rfl (conj_of_gen 1 fun k => ?_)
     by_cases hk : k = i
-    · subst hk; simp [invAut_of_self, hi]
-    · simp [invAut_of_ne hk]
+    · subst hk; simp [invertAut_of_self, hi]
+    · simp [invertAut_of_ne hk]
   · obtain ⟨c, hc, hca, hcs⟩ := exists_conj_eq_inv (h.isCycle hi) (h.mem_support hi)
     refine mem_Stab_of_conj c hca (conj_of_gen c fun k => ?_)
     by_cases hk : k = i
-    · subst hk; simp [invAut_of_self, hc]
-    · rw [invAut_of_ne hk]
+    · subst hk; simp [invertAut_of_self, hc]
+    · rw [invertAut_of_ne hk]
       have hdisj : Perm.Disjoint c (ρ (.of k)) := by
         intro x
         by_cases hcx : c x = x
@@ -317,7 +319,8 @@ theorem exists_third (hr : 3 ≤ Fintype.card ι) (a b : ι) : ∃ k, k ≠ a �
 /-- **Lemma 14.** For `r ≥ 3` and at most `r - 2` looplets, `Γ₂ ≤ B(Stab(U))`. -/
 theorem Γ₂_le_image (h : IsLoopRep ρ x₀ s) (hr : 3 ≤ Fintype.card ι)
     (hl : (Finset.univ.filter (s · = 1)).card + 2 ≤ Fintype.card ι) : Γ₂ ≤ image ρ x₀ := by
-  refine Γ₂_le_of_gens _ (fun a b hab => ?_) (fun i => ⟨_, invAut_mem_Stab h i, B_invAut i⟩)
+  refine Γ₂_le_of_gens _ (fun a b hab => ?_)
+    (fun i => ⟨_, invertAut_mem_Stab h i, autToGL_invertAut_eq_T i⟩)
   by_cases hc : s a = 1 ∨ ∃ k, k ≠ a ∧ k ≠ b ∧ 1 < s k
   · exact X_two_mem_image h hab hc
   · push Not at hc

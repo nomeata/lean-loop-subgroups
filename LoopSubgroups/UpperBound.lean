@@ -17,6 +17,8 @@ open Equiv Equiv.Perm Matrix
 
 set_option linter.unusedSectionVars false
 
+open TauCeti.FreeGroup
+
 namespace LoopSubgroups
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -56,8 +58,8 @@ private theorem sign_eq_toSign (ρ : FreeGroup ι →* Perm Ω) (w : FreeGroup �
 
 /-- **Proposition 16** (for a general permutation representation): if `ρ ∘ γ` is conjugate to `ρ`,
 then `v · B(γ) ≡ v (mod 2)`. -/
-theorem reduce_B_mem_S {ρ : FreeGroup ι →* Perm Ω} {γ : MulAut (FreeGroup ι)} (c : Perm Ω)
-    (hc : ∀ w, ρ (γ w) = c * ρ w * c⁻¹) : reduce (B γ) ∈ S (signVec ρ) := by
+theorem reduce_autToGL_mem_S {ρ : FreeGroup ι →* Perm Ω} {γ : MulAut (FreeGroup ι)} (c : Perm Ω)
+    (hc : ∀ w, ρ (γ w) = c * ρ w * c⁻¹) : reduce (autToGL γ) ∈ S (signVec ρ) := by
   rw [mem_S]
   ext i
   have h1 := sign_eq_toSign ρ (γ (.of i))
@@ -67,7 +69,7 @@ theorem reduce_B_mem_S {ρ : FreeGroup ι →* Perm Ω} {γ : MulAut (FreeGroup 
   simp only [count_of, Int.cast_ite, Int.cast_one, Int.cast_zero, ite_mul, one_mul, zero_mul,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h2
   rw [h2]
-  simp [vecMul, dotProduct, B_apply, mul_comm]
+  simp [vecMul, dotProduct, autToGL_apply, mul_comm]
 
 /-! ### Automorphisms in the stabilizer permute the cosets -/
 
@@ -109,10 +111,10 @@ theorem stabPt_toPermHom :
 /-- **Proposition 16.** Let `U ≤ F_r` have finite index and let `v_i = 0` if `π(g_i)` is an even
 permutation of the cosets of `U` and `1` otherwise. Then `B(Stab(U))` maps into `S(v)`. -/
 theorem image_le_comap_S [Fintype (FreeGroup ι ⧸ U)] [DecidableEq (FreeGroup ι ⧸ U)] :
-    (Stab U).map B ≤
+    (Stab U).map autToGL ≤
       (S (signVec (MulAction.toPermHom (FreeGroup ι) (FreeGroup ι ⧸ U)))).comap reduce := by
   rintro _ ⟨γ, hγ, rfl⟩
-  exact reduce_B_mem_S _ (toPermHom_aut hγ)
+  exact reduce_autToGL_mem_S _ (toPermHom_aut hγ)
 
 end Coset
 

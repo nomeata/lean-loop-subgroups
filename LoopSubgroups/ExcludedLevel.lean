@@ -13,6 +13,8 @@ After Proposition 18: "As a matter of fact, `s_1` is the level of the congruence
 
 open Matrix
 
+open TauCeti.FreeGroup
+
 namespace LoopSubgroups
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -21,7 +23,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 theorem Γ_le_image_Stab_iff {U : Subgroup (FreeGroup ι)} [U.FiniteIndex] {s : ι → ℕ}
     (hU : IsLoopSubgroup U s) {i₀ : ι} (hs : ∀ i, i ≠ i₀ → s i = 1)
     (hr : 2 ≤ Fintype.card ι) (l : ℕ) :
-    Γ l ≤ (Stab U).map B ↔ s i₀ ∣ l := by
+    Γ l ≤ (Stab U).map autToGL ↔ s i₀ ∣ l := by
   rw [image_Stab_eq_latticeStab hU hs]
   constructor
   · intro h

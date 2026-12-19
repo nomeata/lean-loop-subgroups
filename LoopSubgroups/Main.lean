@@ -16,6 +16,8 @@ image in `GL_r(ℤ/2ℤ)` is `S(v)`.
 open scoped Pointwise
 open Equiv Equiv.Perm Matrix
 
+open TauCeti.FreeGroup
+
 namespace LoopSubgroups
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -35,7 +37,7 @@ matrices `M` with `v · M ≡ v (mod 2)`, where `v_i = 0` for odd `s_i` and `v_i
 theorem image_Stab_eq {U : Subgroup (FreeGroup ι)} [U.FiniteIndex] {s : ι → ℕ}
     (hU : IsLoopSubgroup U s) (hr : 3 ≤ Fintype.card ι)
     (hl : (Finset.univ.filter (s · = 1)).card + 2 ≤ Fintype.card ι) :
-    (Stab U).map B = (S (parityVec s)).comap reduce := by
+    (Stab U).map autToGL = (S (parityVec s)).comap reduce := by
   classical
   have : Fintype (FreeGroup ι ⧸ U) := Fintype.ofFinite _
   apply le_antisymm
@@ -49,7 +51,7 @@ subgroup of level 2. (Lemma 14.) -/
 theorem Γ₂_le_image_Stab {U : Subgroup (FreeGroup ι)} [U.FiniteIndex] {s : ι → ℕ}
     (hU : IsLoopSubgroup U s) (hr : 3 ≤ Fintype.card ι)
     (hl : (Finset.univ.filter (s · = 1)).card + 2 ≤ Fintype.card ι) :
-    Γ₂ ≤ (Stab U).map B := by
+    Γ₂ ≤ (Stab U).map autToGL := by
   classical
   have : Fintype (FreeGroup ι ⧸ U) := Fintype.ofFinite _
   have := Γ₂_le_image hU hr hl
@@ -60,7 +62,7 @@ theorem Γ₂_le_image_Stab {U : Subgroup (FreeGroup ι)} [U.FiniteIndex] {s : �
 theorem map_reduce_image_Stab {U : Subgroup (FreeGroup ι)} [U.FiniteIndex] {s : ι → ℕ}
     (hU : IsLoopSubgroup U s) (hr : 3 ≤ Fintype.card ι)
     (hl : (Finset.univ.filter (s · = 1)).card + 2 ≤ Fintype.card ι) :
-    ((Stab U).map B).map reduce = S (parityVec s) := by
+    ((Stab U).map autToGL).map reduce = S (parityVec s) := by
   classical
   have : Fintype (FreeGroup ι ⧸ U) := Fintype.ofFinite _
   apply le_antisymm
@@ -73,7 +75,7 @@ theorem map_reduce_image_Stab {U : Subgroup (FreeGroup ι)} [U.FiniteIndex] {s :
 theorem mem_image_Stab_iff {U : Subgroup (FreeGroup ι)} [U.FiniteIndex] {s : ι → ℕ}
     (hU : IsLoopSubgroup U s) (hr : 3 ≤ Fintype.card ι)
     (hl : (Finset.univ.filter (s · = 1)).card + 2 ≤ Fintype.card ι) (M : GL ι ℤ) :
-    M ∈ (Stab U).map B ↔
+    M ∈ (Stab U).map autToGL ↔
       ∀ j, (∑ i, (if Even (s i) then 1 else 0) * (M : Matrix ι ι ℤ) i j) ≡
         (if Even (s j) then 1 else 0) [ZMOD 2] := by
   rw [image_Stab_eq hU hr hl, Subgroup.mem_comap, mem_S, funext_iff]

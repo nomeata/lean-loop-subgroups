@@ -1,20 +1,24 @@
 module
 
 public import LoopSubgroups.Matrix.Defs
+public import TauCeti.GroupTheory.FreeGroup.Abelianization.Representation
 
 @[expose] public section
 
 /-!
 # The map `B : Aut(F_r) → GL_r(ℤ)` and some automorphisms of free groups
 
-* `ab` : the abelianization `F_r → ℤ^r`, `w ↦ (#_{g_i} w)_i`.
-* `B` : **Definition 9**, `γ ↦ (#_{g_i} γ(g_j))_{i,j}`.
+The paper's map `B` of **Definition 9**, `γ ↦ (#_{g_i} γ(g_j))_{i,j}`, is Tau Ceti's abelianization
+representation `TauCeti.FreeGroup.autToGL`, built on the exponent-sum homomorphism
+`FreeGroup.expSum : F_r →* ℤ^r`. The automorphism `τ_i` inverting `g_i` is Tau Ceti's
+`TauCeti.FreeGroup.invertAut i`. This file adds:
+
+* `count i w` : the paper's `#_{g_i} w`, the `i`-th coordinate of `FreeGroup.expSum w`.
 * `elemAut j u` : the automorphism `g_j ↦ u g_j`, `g_k ↦ g_k` (`k ≠ j`), for a word `u` not
   involving `g_j` (**Remark 4**).
-* `invAut i` : the automorphism `τ_i` inverting `g_i`.
 -/
 
-open Matrix
+open Matrix TauCeti.FreeGroup
 
 set_option linter.unusedSectionVars false
 
@@ -22,19 +26,12 @@ namespace LoopSubgroups
 
 variable {ι : Type*}
 
-/-- The abelianization map `F_r → ℤ^r`, written multiplicatively. -/
-def ab [DecidableEq ι] : FreeGroup ι →* Multiplicative (ι → ℤ) :=
-  FreeGroup.lift fun j => Multiplicative.ofAdd (Pi.single j 1)
-
 /-- `#_{g_i} w`, the exponent sum of the generator `g_i` in the word `w`. -/
-def count [DecidableEq ι] (i : ι) (w : FreeGroup ι) : ℤ := (ab w).toAdd i
+def count [DecidableEq ι] (i : ι) (w : FreeGroup ι) : ℤ := (FreeGroup.expSum w).toAdd i
 
 section
 
 variable [DecidableEq ι]
-
-@[simp] theorem ab_of (j : ι) : ab (FreeGroup.of j) = Multiplicative.ofAdd (Pi.single j 1) := by
-  simp [ab]
 
 @[simp] theorem count_of (i j : ι) : count i (FreeGroup.of j) = if i = j then 1 else 0 := by
   simp [count, Pi.single_apply]
@@ -53,55 +50,23 @@ variable [DecidableEq ι]
 /-- Words in the commutator subgroup have exponent sum zero in each generator. -/
 theorem count_eq_zero_of_mem_commutator {w : FreeGroup ι} (hw : w ∈ commutator (FreeGroup ι))
     (i : ι) : count i w = 0 := by
-  have : w ∈ (ab (ι := ι)).ker := Group.Abelianization.commutator_le_ker ab hw
-  rw [MonoidHom.mem_ker] at this
-  simp [count, this]
+  rw [← FreeGroup.ker_expSum, MonoidHom.mem_ker] at hw
+  simp [count, hw]
 
 end
 
 variable [Fintype ι] [DecidableEq ι]
 
-/-- The matrix `(#_{g_i} γ(g_j))_{i,j}`. -/
-def Bmat (γ : MulAut (FreeGroup ι)) : Matrix ι ι ℤ :=
-  Matrix.of fun i j => count i (γ (FreeGroup.of j))
+/-- The entries of `B(γ)` are the exponent sums `#_{g_i} γ(g_j)`. -/
+theorem autToGL_apply (γ : MulAut (FreeGroup ι)) (i j : ι) :
+    (autToGL γ : Matrix ι ι ℤ) i j = count i (γ (FreeGroup.of j)) := by
+  rw [coe_autToGL, autMatrix_apply, count]
 
-@[simp] theorem Bmat_apply (γ : MulAut (FreeGroup ι)) (i j : ι) :
-    Bmat γ i j = count i (γ (FreeGroup.of j)) := rfl
-
+/-- The exponent sums of `γ w` are `B(γ)` applied to those of `w`. -/
 theorem count_apply_aut (γ : MulAut (FreeGroup ι)) (w : FreeGroup ι) :
-    (fun i => count i (γ w)) = Bmat γ *ᵥ (fun i => count i w) := by
-  let L : Multiplicative (ι → ℤ) →* Multiplicative (ι → ℤ) :=
-    AddMonoidHom.toMultiplicative (Matrix.mulVecLin (Bmat γ)).toAddMonoidHom
-  have key : (ab (ι := ι)).comp (γ : FreeGroup ι →* FreeGroup ι) = L.comp ab := by
-    ext j : 1
-    simp only [MonoidHom.comp_apply, ab_of, L, AddMonoidHom.toMultiplicative_apply_apply,
-      toAdd_ofAdd, LinearMap.toAddMonoidHom_coe, mulVecLin_apply, mulVec_single_one]
-    ext i
-    simp [Bmat, count]
-  have := congrArg (fun f => (f w).toAdd) key
-  simpa [L, count] using this
-
-theorem Bmat_mul (γ δ : MulAut (FreeGroup ι)) : Bmat (γ * δ) = Bmat γ * Bmat δ := by
-  ext i j
-  rw [Bmat_apply, MulAut.mul_apply, congrFun (count_apply_aut γ (δ (FreeGroup.of j))) i]
-  simp [mulVec, dotProduct, Matrix.mul_apply]
-
-theorem Bmat_one : Bmat (1 : MulAut (FreeGroup ι)) = 1 := by
-  ext i j
-  simp [Bmat, Matrix.one_apply]
-
-/-- **Definition 9.** The map `B : Aut(F_r) → GL_r(ℤ)`, `γ ↦ (#_{g_i} γ(g_j))_{i,j}`, induced by
-the abelianization. -/
-def B : MulAut (FreeGroup ι) →* GL ι ℤ :=
-  MonoidHom.toHomUnits
-    { toFun := Bmat
-      map_one' := Bmat_one
-      map_mul' := Bmat_mul }
-
-@[simp] theorem coe_B (γ : MulAut (FreeGroup ι)) : (B γ : Matrix ι ι ℤ) = Bmat γ := rfl
-
-theorem B_apply (γ : MulAut (FreeGroup ι)) (i j : ι) :
-    (B γ : Matrix ι ι ℤ) i j = count i (γ (FreeGroup.of j)) := rfl
+    (fun i => count i (γ w)) = (autToGL γ : Matrix ι ι ℤ) *ᵥ (fun i => count i w) := by
+  rw [coe_autToGL]
+  exact FreeGroup.expSum_autMatrix γ w
 
 /-! ### Automorphisms of the form `g_j ↦ u g_j` (Remark 4) -/
 
@@ -161,49 +126,20 @@ noncomputable def elemAut (j : ι) (u : FreeGroup ι) (hu : u ∈ avoiding j) : 
 
 /-- The image of `elemAut j u` under `B` is the identity plus the abelianization of `u` in
 column `j`. -/
-theorem B_elemAut (j : ι) (u : FreeGroup ι) (hu : u ∈ avoiding j) :
-    (B (elemAut j u hu) : Matrix ι ι ℤ) =
+theorem autToGL_elemAut (j : ι) (u : FreeGroup ι) (hu : u ∈ avoiding j) :
+    (autToGL (elemAut j u hu) : Matrix ι ι ℤ) =
       1 + Matrix.of fun a b => if b = j then count a u else 0 := by
   ext a b
-  rw [B_apply, elemAut_apply]
+  rw [autToGL_apply, elemAut_apply]
   by_cases hb : b = j
   · subst hb; simp [Matrix.one_apply, add_comm]
   · simp [elemHom_of_ne hb, hb, Matrix.one_apply]
 
 /-! ### The automorphism `τ_i` inverting `g_i` -/
 
-/-- The endomorphism `g_i ↦ g_i⁻¹`, `g_k ↦ g_k` for `k ≠ i`. -/
-def invHom (i : ι) : FreeGroup ι →* FreeGroup ι :=
-  FreeGroup.lift fun k => if k = i then (FreeGroup.of i)⁻¹ else FreeGroup.of k
-
-theorem invHom_invHom (i : ι) : (invHom i).comp (invHom i) = MonoidHom.id _ := by
-  ext k : 1
-  by_cases hk : k = i
-  · subst hk; simp [invHom]
-  · simp [invHom, hk]
-
-/-- The automorphism `τ_i`, inverting the generator `g_i` and fixing the others. -/
-noncomputable def invAut (i : ι) : MulAut (FreeGroup ι) :=
-  MulEquiv.ofBijective (invHom i) <| by
-    have h : ∀ x, invHom i (invHom i x) = x := fun x => by
-      simpa using DFunLike.congr_fun (invHom_invHom i) x
-    exact ⟨Function.LeftInverse.injective (g := invHom i) h,
-      Function.RightInverse.surjective (g := invHom i) h⟩
-
-theorem invAut_of_self (i : ι) : invAut i (FreeGroup.of i) = (FreeGroup.of i)⁻¹ := by
-  simp [invAut, invHom]
-
-theorem invAut_of_ne {i k : ι} (hk : k ≠ i) : invAut i (FreeGroup.of k) = FreeGroup.of k := by
-  simp [invAut, invHom, hk]
-
-theorem B_invAut (i : ι) : B (invAut i) = T i := by
+theorem autToGL_invertAut_eq_T (i : ι) : autToGL (invertAut i) = T i := by
+  rw [TauCeti.FreeGroup.autToGL_invertAut]
   ext a b
-  rw [B_apply]
-  by_cases hb : b = i
-  · subst hb
-    simp [invAut_of_self, T, diagonal_apply, Function.update_apply]
-    split_ifs <;> simp_all
-  · simp only [invAut_of_ne hb, count_of, T, diagonal_apply, Function.update_apply]
-    split_ifs <;> simp_all
+  by_cases ha : a = i <;> simp [T, diagonal_apply, ha]
 
 end LoopSubgroups

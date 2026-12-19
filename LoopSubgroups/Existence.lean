@@ -19,6 +19,8 @@ open Equiv Equiv.Perm
 
 set_option linter.unusedSectionVars false
 
+open TauCeti.FreeGroup
+
 namespace LoopSubgroups
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -121,7 +123,7 @@ theorem index_loopSubgroup (s : ι → ℕ) : (loopSubgroup s).index = 1 + ∑ i
 /-- The main theorem for the explicitly constructed loop subgroups. -/
 theorem image_Stab_loopSubgroup {s : ι → ℕ} (hs : ∀ i, 1 ≤ s i) (hr : 3 ≤ Fintype.card ι)
     (hl : (Finset.univ.filter (s · = 1)).card + 2 ≤ Fintype.card ι) :
-    (Stab (loopSubgroup s)).map B = (S (parityVec s)).comap reduce :=
+    (Stab (loopSubgroup s)).map autToGL = (S (parityVec s)).comap reduce :=
   image_Stab_eq (isLoopSubgroup_loopSubgroup hs) hr hl
 
 end LoopSubgroups

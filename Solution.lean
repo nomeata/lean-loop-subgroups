@@ -12,7 +12,7 @@ Proofs of the statements in `Challenge.lean`. The definitions are repeated verba
 `Challenge.lean`; the theorems are derived from the library `LoopSubgroups`:
 
 * `main` from `LoopSubgroups.image_stabilizer_eq` (Theorem 1 for an arbitrary basis), after
-  identifying `autMatrix` with `LoopSubgroups.Bb` and `IsLoopSubgroup` with
+  identifying `autMatrix` with Tau Ceti's `FreeGroupBasis.autToGL` and `IsLoopSubgroup` with
   `LoopSubgroups.IsLoopSubgroupWrt`;
 * `exists_isLoopSubgroup` from the explicit model `LoopSubgroups.loopSubgroup`
   (`LoopSubgroups.isLoopSubgroup_loopSubgroup`, `LoopSubgroups.index_loopSubgroup`).
@@ -48,20 +48,20 @@ structure IsLoopSubgroup {ι G : Type*} [Group G] (b : FreeGroupBasis ι G) (U :
 
 theorem expSum_eq {ι : Type*} [DecidableEq ι] (i : ι) :
     expSum i = (AddMonoidHom.toMultiplicative (Pi.evalAddMonoidHom (fun _ : ι => ℤ) i)).comp
-      LoopSubgroups.ab := by
+      FreeGroup.expSum := by
   ext j : 1
   simp [expSum, Pi.single_apply, eq_comm]
 
 theorem toAdd_expSum {ι : Type*} [DecidableEq ι] (i : ι) (w : FreeGroup ι) :
-    Multiplicative.toAdd (expSum i w) = LoopSubgroups.count i w := by
+    Multiplicative.toAdd (expSum i w) = (FreeGroup.expSum w).toAdd i := by
   rw [expSum_eq]
   rfl
 
 theorem autMatrix_eq {ι G : Type*} [Group G] [Fintype ι] [DecidableEq ι]
     (b : FreeGroupBasis ι G) (γ : MulAut G) :
-    autMatrix b γ = (LoopSubgroups.Bb b γ : Matrix ι ι ℤ) := by
+    autMatrix b γ = (b.autToGL γ : Matrix ι ι ℤ) := by
   ext i j
-  rw [LoopSubgroups.Bb_apply]
+  rw [FreeGroupBasis.autToGL_apply]
   simp [autMatrix, toAdd_expSum]
 
 theorem toPerm_eq {ι G : Type*} [Group G] [Fintype ι] [DecidableEq ι] (b : FreeGroupBasis ι G)

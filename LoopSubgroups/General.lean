@@ -9,8 +9,10 @@ public import LoopSubgroups.Excluded
 # The main theorem for an arbitrary free group with an arbitrary basis
 
 Definition 1 asks for *some* basis `{g_1, …, g_r}` of `F_r`, and `B` is defined with respect to
-that basis. Here `G` is any group with a free basis `b : FreeGroupBasis ι G`, and we transport the
-main theorem from `FreeGroup ι` along `b.repr : G ≃* FreeGroup ι`.
+that basis; for a basis `b` of `G` it is Tau Ceti's `b.autToGL` (`FreeGroupBasis.autToGL`),
+`B_b(γ) = (#_{b_i} γ(b_j))_{i,j}`. Here `G` is any group with a free basis
+`b : FreeGroupBasis ι G`, and we transport the main theorem from `FreeGroup ι` along
+`b.repr : G ≃* FreeGroup ι`.
 -/
 
 open scoped Pointwise
@@ -18,16 +20,11 @@ open Equiv Equiv.Perm
 
 set_option linter.unusedSectionVars false
 
+open TauCeti.FreeGroup
+
 namespace LoopSubgroups
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {G : Type*} [Group G]
-
-/-- **Definition 9** for a basis `b`: `B_b(γ) = (#_{b_i} γ(b_j))_{i,j}`. -/
-noncomputable def Bb (b : FreeGroupBasis ι G) : MulAut G →* GL ι ℤ :=
-  B.comp (MulAut.congr b.repr).toMonoidHom
-
-theorem Bb_apply (b : FreeGroupBasis ι G) (γ : MulAut G) (i j : ι) :
-    (Bb b γ : Matrix ι ι ℤ) i j = count i (b.repr (γ (b j))) := rfl
 
 /-- **Definition 1** for a basis `b` of `G`: the action of each `b_i` on the left cosets of `U` is a
 single cycle of length `s_i` through the coset `U` (trivial if `s_i = 1`), and these cycles are
@@ -54,7 +51,7 @@ subgroup with respect to `b`, `r ≥ 3`, with at most `r - 2` looplets, then
 theorem image_stabilizer_eq (b : FreeGroupBasis ι G) {U : Subgroup G} [U.FiniteIndex]
     {s : ι → ℕ} (hU : IsLoopSubgroupWrt b U s) (hr : 3 ≤ Fintype.card ι)
     (hl : (Finset.univ.filter (s · = 1)).card + 2 ≤ Fintype.card ι) :
-    (MulAction.stabilizer (MulAut G) U).map (Bb b) = (S (parityVec s)).comap reduce := by
+    (MulAction.stabilizer (MulAut G) U).map b.autToGL = (S (parityVec s)).comap reduce := by
   set φ := b.repr with hφ
   set U' := U.map φ.toMonoidHom with hU'def
   have hU' : IsLoopSubgroup U' s := by
@@ -77,7 +74,12 @@ theorem image_stabilizer_eq (b : FreeGroupBasis ι G) {U : Subgroup G} [U.Finite
       have := h (φ g)
       rw [hU'def, Subgroup.mem_map_equiv, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply] at this
       simpa only [MulAut.congr_symm_apply, MulEquiv.trans_apply] using this
-  rw [Bb, ← Subgroup.map_map, hStab]
+  have hb : b.autToGL = autToGL.comp (MulAut.congr φ).toMonoidHom := by
+    ext γ i j
+    simp only [FreeGroupBasis.autToGL_apply, MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe,
+      MonoidHom.coe_ofClass, coe_autToGL, autMatrix_apply, MulAut.congr_apply, φ,
+      ← b.repr_apply_coe, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
+  rw [hb, ← Subgroup.map_map, hStab]
   exact image_Stab_eq hU' hr hl
 
 end LoopSubgroups
